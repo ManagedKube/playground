@@ -19,7 +19,7 @@ on:
   ## Schedule doc: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
   schedule:
   ## Cron time is in UTC: 12:17 UTC is 4:17am PST (off-peak minute to avoid dropped/delayed runs)
-  - cron: '17 5 * * *'
+  - cron: '17 2 * * *'
 
 env:
   SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}

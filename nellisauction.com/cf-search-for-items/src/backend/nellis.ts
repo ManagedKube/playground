@@ -1,4 +1,5 @@
-const TIMEOUT_MS = 60_000;
+// A search and its Slack message must finish before the next run starts.
+const TIMEOUT_MS = 45_000;
 
 // Enough to hold a count phrase that is split between two chunks.
 const OVERLAP = 2_000;

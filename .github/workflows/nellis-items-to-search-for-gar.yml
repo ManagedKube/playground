@@ -5,6 +5,8 @@
 name: "Slack - nellis - gar - items to search for"
 
 on:
+  # The daily run is now the Cloudflare Worker in
+  # nellisauction.com/cf-search-for-items. This is for manual runs only.
   workflow_dispatch:
 
   # Push is for testing only to allow you to test this workflow without
@@ -15,11 +17,6 @@ on:
     #   - closed
     # branches:
     #   - main
-
-  ## Schedule doc: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
-  schedule:
-  ## Cron time is in UTC: 12:27 UTC is 4:27am PST (off-peak minute to avoid dropped/delayed runs)
-  - cron: '27 4 * * *'
 
 env:
   SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}

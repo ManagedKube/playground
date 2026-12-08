@@ -1,0 +1,50 @@
+name: CD - Deploy houseseats Worker to Cloudflare
+
+on:
+  push:
+    branches: [main]
+    # The path filter keeps the Python job's state.yaml commits from deploying.
+    paths:
+      - "houseseats.com/cf-notify-on-event/**"
+      - ".github/workflows/houseseats-cloudflare-deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: houseseats.com/cf-notify-on-event
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: houseseats.com/cf-notify-on-event/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # After the deploy, so the Worker already exists on the first run.
+      - name: Set Worker secrets
+        run: |
+          printf '%s' "$HOUSESEAT_USERNAME" | npx wrangler secret put HOUSESEAT_USERNAME
+          printf '%s' "$HOUSESEAT_PASSWORD" | npx wrangler secret put HOUSESEAT_PASSWORD
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOUSESEAT_USERNAME: ${{ secrets.HOUSESEAT_USERNAME }}
+          HOUSESEAT_PASSWORD: ${{ secrets.HOUSESEAT_PASSWORD }}

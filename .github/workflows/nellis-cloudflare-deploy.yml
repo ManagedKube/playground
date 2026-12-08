@@ -1,0 +1,41 @@
+name: CD - Deploy nellis Worker to Cloudflare
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "nellisauction.com/cf-search-for-items/**"
+      - "nellisauction.com/search_for_items/items_to_search_for_christie.txt"
+      - "nellisauction.com/search_for_items/items_to_search_for_gar.txt"
+      - "nellisauction.com/search_for_items/items_to_search_for_geo.txt"
+      - ".github/workflows/nellis-cloudflare-deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: nellisauction.com/cf-search-for-items
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: nellisauction.com/cf-search-for-items/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ITEMS, parseItems } from "../backend/items";
+import { LISTS, parseItems } from "../backend/items";
 import { search } from "../backend/nellis";
 
 // Answers the next fetch with a page delivered in the given pieces.
@@ -21,8 +21,8 @@ describe("items", () => {
     expect(parseItems("a \n\n b c\n")).toEqual(["a", "b c"]);
   });
 
-  it("loads the lists", () => {
-    expect(ITEMS.length).toBeGreaterThan(0);
+  it("loads every list", () => {
+    expect(LISTS.every((list) => list.items.length > 0)).toBe(true);
   });
 });
 

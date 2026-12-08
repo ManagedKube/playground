@@ -15,6 +15,24 @@ function chunks<T>(items: T[]): T[][] {
   );
 }
 
+function createStore(d1: D1Database) {
+  const db = getDb(d1);
+  return { db, savedShows: db.select().from(showsTable).prepare() };
+}
+
+// Kept between runs while the isolate stays loaded, so the read query is built
+// once instead of every minute.
+const stores = new WeakMap<D1Database, ReturnType<typeof createStore>>();
+
+function getStore(d1: D1Database) {
+  let store = stores.get(d1);
+  if (!store) {
+    store = createStore(d1);
+    stores.set(d1, store);
+  }
+  return store;
+}
+
 export async function notify(env: Env) {
   const { shows: found, ...page } = await fetchShows(env);
 
@@ -28,8 +46,8 @@ export async function notify(env: Env) {
     found.filter((show) => !isExcluded(show.name)).map((show) => [show.id, show]),
   );
 
-  const db = getDb(env.DB);
-  const previous = new Set((await db.select().from(showsTable)).map((row) => row.eventId));
+  const { db, savedShows } = getStore(env.DB);
+  const previous = new Set((await savedShows.all()).map((row) => row.eventId));
 
   const added = Array.from(current.values()).filter((show) => !previous.has(show.id));
   const removed = Array.from(previous).filter((id) => !current.has(id));

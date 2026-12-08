@@ -15,6 +15,10 @@ describe("parseShows", () => {
     expect(parseShows(PAGE)).toEqual([{ id: "163", name: "carrot top" }]);
   });
 
+  it("matches markup in any letter case", () => {
+    expect(parseShows(PAGE.toUpperCase())).toEqual([{ id: "163", name: "carrot top" }]);
+  });
+
   it("returns nothing for a page without shows", () => {
     expect(parseShows("<h1>Please log in</h1>")).toEqual([]);
   });

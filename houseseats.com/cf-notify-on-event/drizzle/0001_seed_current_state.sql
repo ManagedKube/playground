@@ -1,0 +1,27 @@
+-- Shows already announced by the Python job, copied from state.yaml so the
+-- first Worker run does not alert for them again.
+INSERT OR IGNORE INTO shows (event_id, event_name) VALUES
+  ('9516', 'finding wonder'),
+  ('9419', 'tony n’ tina’s wedding'),
+  ('7492', 'jimmy kimmel’s comedy club presents: josh wolf'),
+  ('163', 'carrot top'),
+  ('9164', 'laugh factory las vegas'),
+  ('9392', 'steve falcon&#039;s comedy hypnosis hour'),
+  ('7372', 'flyover las vegas'),
+  ('9585', 'hex appeal'),
+  ('8850', 'sinatra live!'),
+  ('9518', 'beyond featuring mark bautista'),
+  ('9424', 'willie barcena at laugh factory las vegas'),
+  ('7705', 'all tina &amp; whitney'),
+  ('7449', 'jimmy kimmel’s comedy club presents: michael yo'),
+  ('8738', 'carlos mencia at jimmy kimmel’s comedy club'),
+  ('8893', 'adam london’s laughternoon'),
+  ('9261', 'twist &amp; shout: the beatles tribute show'),
+  ('8823', 'elton john &amp; beatles: made in england'),
+  ('9382', 'mike hammer comedy magic show'),
+  ('8919', 'delirious - off strip at silver sevens'),
+  ('7544', 'jimmy kimmel’s comedy club presents: john caparulo'),
+  ('9540', 'dreams by enrique de leon'),
+  ('9545', 'vegas mcgraw - a tribute to tim mcgraw'),
+  ('9451', 'notoriety comedy club'),
+  ('8675', 'vinnie favorito unfiltered');

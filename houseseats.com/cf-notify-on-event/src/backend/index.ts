@@ -1,15 +1,9 @@
 import type { Env } from "./env";
-import { fetchShows } from "./houseseats";
+import { notify } from "./notify";
 
-// Connectivity test only: log in, count the shows, write the result to the logs.
-// No state and no Slack messages yet.
+// Throwing marks the invocation as failed in the Cloudflare dashboard.
 export default {
   async scheduled(_controller, env) {
-    const { shows, ...result } = await fetchShows(env);
-    const summary = JSON.stringify({ ...result, showCount: shows.length });
-
-    // Throwing marks the invocation as failed in the Cloudflare dashboard.
-    if (shows.length === 0) throw new Error(`No shows found: ${summary}`);
-    console.log(`Shows found: ${summary}`);
+    console.log(`Search done: ${JSON.stringify(await notify(env))}`);
   },
 } satisfies ExportedHandler<Env>;

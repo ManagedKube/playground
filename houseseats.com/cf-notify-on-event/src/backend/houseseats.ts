@@ -20,8 +20,12 @@ export interface Show {
 }
 
 export function parseShows(html: string): Show[] {
-  const pattern = /<h1><a href="\.\/tickets\/view\/\?showid=(.*?)">(.*?)<\/a><\/h1>/g;
-  return Array.from(html.toLowerCase().matchAll(pattern), (m) => ({ id: m[1], name: m[2] }));
+  const pattern = /<h1><a href="\.\/tickets\/view\/\?showid=(.*?)">(.*?)<\/a><\/h1>/gi;
+  // Lowercase only what is kept: copying the whole page costs CPU on every run.
+  return Array.from(html.matchAll(pattern), (m) => ({
+    id: m[1].toLowerCase(),
+    name: m[2].toLowerCase(),
+  }));
 }
 
 // fetch() in Workers keeps no cookies, so redirects are followed by hand to

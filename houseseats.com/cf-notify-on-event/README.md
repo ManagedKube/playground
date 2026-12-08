@@ -1,30 +1,41 @@
 # houseseats-notify (Cloudflare Worker)
 
-Step 1 of moving `../notify-on-event` to Cloudflare: every 5 minutes, log in and
-count the shows. It keeps no state and sends no Slack messages. The Python job
-stays in charge of alerts.
+Every minute, logs in to houseseats.com and sends a Slack message for each show
+that is new since the last search and not in `items_to_exclude.txt`. It replaces
+the scheduled run of `../notify-on-event`.
+
+- The shows seen on the last search are kept in the D1 database
+  `houseseats-notify-db`. A show that leaves and comes back alerts again.
+- If no shows come back (failed login, error page) or Slack fails, the saved
+  state is left alone.
+
+## Change the exclude list
+
+Edit `items_to_exclude.txt` in **this folder** (not the one in
+`../notify-on-event`): one regular expression per line, in lowercase. Merging to
+`main` deploys it.
 
 ## Deploy
 
 Pushing changes in this folder to `main` runs
-`.github/workflows/houseseats-cloudflare-deploy.yml`.
+`.github/workflows/houseseats-cloudflare-deploy.yml`, which applies the D1
+migrations, deploys the Worker and sets its secrets.
 
-GitHub Actions secrets:
-
-| Secret | Description |
+| GitHub Actions secret | Description |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | API token with Workers Scripts edit permission (D1 edit too, for the next step). |
+| `CLOUDFLARE_API_TOKEN` | API token with Workers Scripts and D1 edit permissions. |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID. |
 | `HOUSESEAT_USERNAME` | houseseats.com login. |
 | `HOUSESEAT_PASSWORD` | houseseats.com password. |
+| `SLACK_BOT_TOKEN` | Slack bot token. |
 
-## Check the result
+The Slack channel is `SLACK_CHANNEL` in `wrangler.jsonc`.
 
-In the Cloudflare dashboard open Workers & Pages > `houseseats-notify`:
+## Check it
 
-- Logs: `Shows found: {...}` with a non-zero `showCount` means it works.
-  `No shows found` means the login failed or the site refused the request.
-- CPU time per invocation must stay under the free plan's 10 ms.
+In the Cloudflare dashboard open Workers & Pages > `houseseats-notify`. Each run
+logs `Search done: {...}`. Failed runs show as errors. Nothing alerts you if the
+Worker stops working, so check after any change.
 
 ## Local checks
 
@@ -32,3 +43,5 @@ In the Cloudflare dashboard open Workers & Pages > `houseseats-notify`:
     npm run lint
     npm run typecheck
     npm run test:unit
+
+After changing `src/db/schema.ts`, run `npm run db:generate`.

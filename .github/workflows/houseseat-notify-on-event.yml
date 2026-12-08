@@ -16,10 +16,8 @@ on:
 
   workflow_dispatch:
 
-  ## Schedule doc: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
-  schedule:
-  ## Cron time is in UTC: 5pm UTC is 10am PST
-  - cron: '23 * * * *'
+  ## No schedule: the Cloudflare Worker in houseseats.com/cf-notify-on-event
+  ## now sends these alerts. Run this by hand only as a fallback.
 
 env:
   SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}

@@ -68,7 +68,7 @@ async function request(
   throw new Error("Too many redirects");
 }
 
-export async function fetchShows(env: Env) {
+export async function fetchShows(env: Pick<Env, "HOUSESEAT_USERNAME" | "HOUSESEAT_PASSWORD">) {
   if (!env.HOUSESEAT_USERNAME || !env.HOUSESEAT_PASSWORD) {
     throw new Error("HOUSESEAT_USERNAME and HOUSESEAT_PASSWORD must be set");
   }

@@ -85,6 +85,13 @@ with open(TEXT_FILE_WITH_ITEMS_TO_SEARCH_FOR, 'r') as file:
     for line in file:
         ## Do something with each line
         search_item = line.strip()
+
+        ## Skip blank lines. An empty search returns a page with no result
+        ## count, which would be reported as a failed search.
+        if not search_item:
+            debug_print("Skipping blank line")
+            continue
+
         print(f"Searching for: {search_item}")
 
         ## Construct URL with user inputs
